@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Crop AI</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="container">
+    <h1>🌱 Crop Recommendation AI</h1>
+
+    <input id="crop1" placeholder="Previous Crop 1">
+    <input id="crop2" placeholder="Previous Crop 2">
+
+    <button onclick="recommend()">🌾 Recommend Next Crop</button>
+
+    <div id="result" class="result-box"></div>
+
+    <br>
+    <a href="view.php" class="link-btn">📊 History</a>
+    <a href="update_growth.php" class="link-btn">🌿 Update Growth</a>
+</div>
+
+<script>
+function recommend() {
+
+    let c1 = document.getElementById("crop1").value.toLowerCase();
+    let c2 = document.getElementById("crop2").value.toLowerCase();
+
+    if (!c1 || !c2) {
+        document.getElementById("result").innerHTML = "⚠ Enter both crops";
+        return;
+    }
+
+    let nextCrop = "";
+
+    // 🌾 Rotation logic
+    if (c1 === "rice" && c2 === "wheat") nextCrop = "pulses";
+    else if (c1 === "wheat" && c2 === "maize") nextCrop = "soybean";
+    else if (c1 === "maize" && c2 === "cotton") nextCrop = "groundnut";
+    else if (c1 === "rice" && c2 === "maize") nextCrop = "pulses";
+    else nextCrop = "millet";
+
+    const cropData = {
+        pulses: { soil:"Well-drained", temp:"20–30°C", irrigation:"Low", fert:"Nitrogen fixing", tips:"Improves soil", pests:"Pod borers" },
+        soybean: { soil:"Loamy", temp:"20–30°C", irrigation:"Moderate", fert:"Low nitrogen", tips:"Crop rotation helps", pests:"Caterpillars" },
+        groundnut: { soil:"Sandy", temp:"25–35°C", irrigation:"Moderate", fert:"Calcium", tips:"Avoid waterlogging", pests:"Leaf miners" },
+        millet: { soil:"Poor soil", temp:"25–35°C", irrigation:"Low", fert:"Low", tips:"Drought resistant", pests:"Grasshoppers" }
+    };
+
+    let data = cropData[nextCrop];
+
+    let output = `
+    <div class="card">
+        <h3>🌾 Recommended: ${nextCrop.toUpperCase()}</h3>
+        <p>📌 Rotation: ${c1} → ${c2}</p>
+        <p>🪨 Soil: ${data.soil}</p>
+        <p>🌡 Temp: ${data.temp}</p>
+        <p>💧 Irrigation: ${data.irrigation}</p>
+        <p>🧪 Fertilizer: ${data.fert}</p>
+        <p>🐛 Pests: ${data.pests}</p>
+        <p>💡 Tips: ${data.tips}</p>
+    </div>
+    `;
+
+    document.getElementById("result").innerHTML = output;
+
+    // SAVE DATA
+    fetch("save.php", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            crop1: c1,
+            crop2: c2,
+            crop: nextCrop,
+            ideas: output
+        })
+    });
+}
+</script>
+
+</body>
+</html>
